@@ -12,7 +12,7 @@ import {
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin, requireSuperAdmin, requirePermission } from '../middleware/rbac.middleware.js';
 import { strictLimiter } from '../middleware/rateLimit.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { validateBody } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 
 const router = Router();
@@ -43,11 +43,11 @@ router.get(
 // Update user role (SUPER_ADMIN only for admin roles)
 router.put(
     '/users/:userId/role',
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             role: z.enum(['USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN']),
-        }),
-    }),
+        })
+    ),
     requirePermission('MANAGE_ROLES'),
     updateUserRole
 );
@@ -55,12 +55,12 @@ router.put(
 // Lock user account
 router.post(
     '/users/:userId/lock',
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             durationMinutes: z.number().min(1).max(43200).optional(),
             reason: z.string().max(500).optional(),
-        }),
-    }),
+        })
+    ),
     requirePermission('MANAGE_USERS'),
     lockUser
 );
@@ -75,11 +75,11 @@ router.post(
 // Force password reset
 router.post(
     '/users/:userId/reset-password',
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             newPassword: z.string().min(12).max(128),
-        }),
-    }),
+        })
+    ),
     requireSuperAdmin,
     forcePasswordReset
 );

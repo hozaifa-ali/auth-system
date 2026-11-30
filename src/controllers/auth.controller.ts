@@ -117,8 +117,8 @@ export async function register(req: Request, res: Response): Promise<void> {
             data: {
                 email,
                 passwordHash,
-                firstName,
-                lastName,
+                firstName: firstName ?? null,
+                lastName: lastName ?? null,
                 emailVerifyToken: sha256(emailVerifyToken),
                 emailVerifyExpires,
             },
@@ -199,7 +199,9 @@ export async function login(req: Request, res: Response): Promise<void> {
         }
 
         // Verify password
-        const isValidPassword = await verifyPassword(password, user.passwordHash);
+        const isValidPassword = user.passwordHash
+            ? await verifyPassword(password, user.passwordHash)
+            : false;
 
         if (!isValidPassword) {
             // Increment failed attempts
@@ -336,7 +338,7 @@ export async function login(req: Request, res: Response): Promise<void> {
         try {
             await sendSecurityAlertEmail(user.email, 'new_login', {
                 ipAddress,
-                userAgent,
+                ...(userAgent ? { userAgent } : {}),
             });
         } catch {
             // Ignore email errors
@@ -662,7 +664,9 @@ export async function resetPassword(req: Request, res: Response): Promise<void> 
         try {
             await sendSecurityAlertEmail(user.email, 'password_changed', {
                 ipAddress: getClientIp(req),
-                userAgent: req.headers['user-agent'],
+                ...(req.headers['user-agent']
+                    ? { userAgent: req.headers['user-agent'] }
+                    : {}),
             });
         } catch {
             // Ignore email errors
@@ -762,7 +766,9 @@ export async function changePassword(req: Request, res: Response): Promise<void>
         }
 
         // Verify current password
-        const isValidPassword = await verifyPassword(currentPassword, user.passwordHash);
+        const isValidPassword = user.passwordHash
+            ? await verifyPassword(currentPassword, user.passwordHash)
+            : false;
         if (!isValidPassword) {
             res.status(401).json({
                 success: false,
@@ -791,7 +797,9 @@ export async function changePassword(req: Request, res: Response): Promise<void>
         try {
             await sendSecurityAlertEmail(user.email, 'password_changed', {
                 ipAddress: getClientIp(req),
-                userAgent: req.headers['user-agent'],
+                ...(req.headers['user-agent']
+                    ? { userAgent: req.headers['user-agent'] }
+                    : {}),
             });
         } catch {
             // Ignore email errors
@@ -838,7 +846,9 @@ export async function revokeAllUserSessions(req: Request, res: Response): Promis
             try {
                 await sendSecurityAlertEmail(user.email, 'sessions_revoked', {
                     ipAddress: getClientIp(req),
-                    userAgent: req.headers['user-agent'],
+                    ...(req.headers['user-agent']
+                        ? { userAgent: req.headers['user-agent'] }
+                        : {}),
                 });
             } catch {
                 // Ignore email errors

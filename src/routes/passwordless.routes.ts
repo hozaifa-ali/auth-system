@@ -11,7 +11,7 @@ import {
 } from '../controllers/passwordless.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { authLimiter, strictLimiter } from '../middleware/rateLimit.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { validateBody } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 
 const router = Router();
@@ -24,11 +24,11 @@ const router = Router();
 router.post(
     '/magic-link/request',
     strictLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             email: z.string().email(),
-        }),
-    }),
+        })
+    ),
     requestMagicLink
 );
 
@@ -36,11 +36,11 @@ router.post(
 router.post(
     '/magic-link/verify',
     authLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             token: z.string().min(32),
-        }),
-    }),
+        })
+    ),
     verifyMagicLinkToken
 );
 
@@ -61,8 +61,8 @@ router.post(
     '/webauthn/register/verify',
     requireAuth,
     authLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             credential: z.object({
                 id: z.string(),
                 rawId: z.string(),
@@ -73,8 +73,8 @@ router.post(
                 type: z.literal('public-key'),
             }),
             deviceName: z.string().max(100).optional(),
-        }),
-    }),
+        })
+    ),
     verifyWebAuthnRegistration
 );
 
@@ -82,11 +82,11 @@ router.post(
 router.post(
     '/webauthn/login/options',
     authLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             email: z.string().email().optional(),
-        }),
-    }),
+        })
+    ),
     getWebAuthnAuthenticationOptions
 );
 
@@ -94,8 +94,8 @@ router.post(
 router.post(
     '/webauthn/login/verify',
     authLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             credential: z.object({
                 id: z.string(),
                 rawId: z.string(),
@@ -107,8 +107,8 @@ router.post(
                 }),
                 type: z.literal('public-key'),
             }),
-        }),
-    }),
+        })
+    ),
     verifyWebAuthnAuthentication
 );
 

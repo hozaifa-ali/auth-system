@@ -44,7 +44,16 @@ export async function getGeoLocation(ipAddress: string): Promise<GeoLocation | n
             return null;
         }
 
-        const data = await response.json();
+        const data = await response.json() as {
+            status: string;
+            country: string;
+            countryCode: string;
+            region?: string;
+            city?: string;
+            timezone?: string;
+            isp?: string;
+            proxy?: boolean;
+        };
 
         if (data.status !== 'success') {
             return null;
@@ -53,11 +62,11 @@ export async function getGeoLocation(ipAddress: string): Promise<GeoLocation | n
         return {
             country: data.country,
             countryCode: data.countryCode,
-            region: data.region,
-            city: data.city,
-            timezone: data.timezone,
-            isp: data.isp,
-            isProxy: data.proxy,
+            ...(data.region !== undefined ? { region: data.region } : {}),
+            ...(data.city !== undefined ? { city: data.city } : {}),
+            ...(data.timezone !== undefined ? { timezone: data.timezone } : {}),
+            ...(data.isp !== undefined ? { isp: data.isp } : {}),
+            ...(data.proxy !== undefined ? { isProxy: data.proxy } : {}),
         };
     } catch (error) {
         console.error('Geolocation lookup failed:', error);
@@ -155,8 +164,8 @@ export async function updateLoginLocation(
         await prisma.session.update({
             where: { id: latestSession.id },
             data: {
-                country: geoLocation?.country,
-                city: geoLocation?.city,
+                ...(geoLocation ? { country: geoLocation.country } : {}),
+                ...(geoLocation?.city !== undefined ? { city: geoLocation.city } : {}),
             },
         });
     }

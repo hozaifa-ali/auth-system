@@ -25,7 +25,7 @@ export async function listUsers(req: Request, res: Response): Promise<void> {
         const limitNum = Math.min(100, Math.max(1, parseInt(limit as string, 10) || 20));
         const skip = (pageNum - 1) * limitNum;
 
-        const where: Parameters<typeof prisma.user.findMany>[0]['where'] = {};
+        const where: NonNullable<Parameters<typeof prisma.user.findMany>[0]>['where'] = {};
 
         if (search && typeof search === 'string') {
             where.OR = [
@@ -89,7 +89,7 @@ export async function listUsers(req: Request, res: Response): Promise<void> {
 
 export async function getUserDetails(req: Request, res: Response): Promise<void> {
     try {
-        const { userId } = req.params;
+        const userId = req.params.userId!;
 
         const user = await prisma.user.findUnique({
             where: { id: userId },
@@ -171,7 +171,7 @@ export async function getUserDetails(req: Request, res: Response): Promise<void>
 export async function updateUserRole(req: Request, res: Response): Promise<void> {
     try {
         const adminId = req.user!.sub;
-        const { userId } = req.params;
+        const userId = req.params.userId!;
         const { role: newRole } = req.body as { role: Role };
 
         // CRITICAL: Verify admin's role from database (not JWT)
@@ -282,7 +282,7 @@ export async function updateUserRole(req: Request, res: Response): Promise<void>
 export async function lockUser(req: Request, res: Response): Promise<void> {
     try {
         const adminId = req.user!.sub;
-        const { userId } = req.params;
+        const userId = req.params.userId!;
         const { durationMinutes = 60, reason } = req.body;
 
         // Verify target user can be managed
@@ -353,7 +353,7 @@ export async function lockUser(req: Request, res: Response): Promise<void> {
 export async function unlockUser(req: Request, res: Response): Promise<void> {
     try {
         const adminId = req.user!.sub;
-        const { userId } = req.params;
+        const userId = req.params.userId!;
 
         await prisma.user.update({
             where: { id: userId },
@@ -392,7 +392,7 @@ export async function unlockUser(req: Request, res: Response): Promise<void> {
 export async function forcePasswordReset(req: Request, res: Response): Promise<void> {
     try {
         const adminId = req.user!.sub;
-        const { userId } = req.params;
+        const userId = req.params.userId!;
         const { newPassword } = req.body;
 
         // Verify target can be managed
@@ -474,7 +474,7 @@ export async function getAuditLogs(req: Request, res: Response): Promise<void> {
         const limitNum = Math.min(100, Math.max(1, parseInt(limit as string, 10) || 50));
         const skip = (pageNum - 1) * limitNum;
 
-        const where: Parameters<typeof prisma.auditLog.findMany>[0]['where'] = {};
+        const where: NonNullable<Parameters<typeof prisma.auditLog.findMany>[0]>['where'] = {};
 
         if (userId) where.userId = userId as string;
         if (action) where.action = action as string;

@@ -9,7 +9,7 @@ import {
 } from '../controllers/apiKey.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { generalLimiter, strictLimiter } from '../middleware/rateLimit.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { validateBody } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 
 const router = Router();
@@ -25,13 +25,13 @@ router.use(requireAuth);
 router.post(
     '/',
     strictLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             name: z.string().min(1).max(100),
             scopes: z.array(z.enum(['read', 'write', 'delete', 'admin'])).optional(),
             expiresInDays: z.number().min(1).max(365).optional(),
-        }),
-    }),
+        })
+    ),
     createApiKey
 );
 
@@ -53,13 +53,13 @@ router.get(
 router.patch(
     '/:keyId',
     generalLimiter,
-    validate({
-        body: z.object({
+    validateBody(
+        z.object({
             name: z.string().min(1).max(100).optional(),
             scopes: z.array(z.enum(['read', 'write', 'delete', 'admin'])).optional(),
             isActive: z.boolean().optional(),
-        }),
-    }),
+        })
+    ),
     updateApiKey
 );
 

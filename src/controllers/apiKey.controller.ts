@@ -117,7 +117,7 @@ export async function listApiKeys(req: Request, res: Response): Promise<void> {
 export async function getApiKey(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { keyId } = req.params;
+        const keyId = req.params.keyId!;
 
         const key = await prisma.apiKey.findFirst({
             where: { id: keyId, userId },
@@ -165,7 +165,7 @@ export async function getApiKey(req: Request, res: Response): Promise<void> {
 export async function updateApiKey(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { keyId } = req.params;
+        const keyId = req.params.keyId!;
         const { name, scopes, isActive } = req.body;
 
         const key = await prisma.apiKey.findFirst({
@@ -223,7 +223,7 @@ export async function updateApiKey(req: Request, res: Response): Promise<void> {
 export async function revokeApiKey(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { keyId } = req.params;
+        const keyId = req.params.keyId!;
 
         const key = await prisma.apiKey.findFirst({
             where: { id: keyId, userId },
@@ -270,7 +270,7 @@ export async function revokeApiKey(req: Request, res: Response): Promise<void> {
 export async function rotateApiKey(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { keyId } = req.params;
+        const keyId = req.params.keyId!;
 
         const key = await prisma.apiKey.findFirst({
             where: { id: keyId, userId },

@@ -104,7 +104,7 @@ export async function getUserAuditLogs(
     logs: Awaited<ReturnType<typeof prisma.auditLog.findMany>>;
     total: number;
 }> {
-    const where: Parameters<typeof prisma.auditLog.findMany>[0]['where'] = {
+    const where: NonNullable<Parameters<typeof prisma.auditLog.findMany>[0]>['where'] = {
         userId,
         ...(options.actions && { action: { in: options.actions } }),
         ...(options.startDate || options.endDate

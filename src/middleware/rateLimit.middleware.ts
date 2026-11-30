@@ -1,5 +1,6 @@
 import rateLimit from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
+import type { RedisReply } from 'rate-limit-redis';
 import { getRedisClient } from '../config/redis.js';
 import config from '../config/index.js';
 
@@ -29,7 +30,8 @@ function createRateLimiter(options: {
             code: 'RATE_LIMIT_EXCEEDED',
         },
         store: new RedisStore({
-            sendCommand: (...args: string[]) => getRedisClient().call(...args),
+            sendCommand: (...args: string[]) =>
+                getRedisClient().call(args[0]!, ...args.slice(1)) as Promise<RedisReply>,
             prefix: options.keyPrefix || 'rl:',
         }),
         keyGenerator: (req) => {
