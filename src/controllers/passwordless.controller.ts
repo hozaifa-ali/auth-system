@@ -55,7 +55,7 @@ export async function verifyMagicLinkToken(req: Request, res: Response): Promise
 
         const result = await verifyMagicLink(token);
 
-        if (!result.valid) {
+        if (!result.valid || !result.userId) {
             res.status(400).json({
                 success: false,
                 error: result.error || 'Invalid magic link',
@@ -349,7 +349,7 @@ export async function listPasskeys(req: Request, res: Response): Promise<void> {
 export async function deletePasskey(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { credentialId } = req.params;
+        const credentialId = req.params.credentialId!;
 
         const deleted = await webauthnService.deleteCredential(userId, credentialId);
 

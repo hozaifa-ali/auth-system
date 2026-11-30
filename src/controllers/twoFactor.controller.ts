@@ -180,7 +180,9 @@ export async function enable2FA(req: Request, res: Response): Promise<void> {
         try {
             await sendSecurityAlertEmail(user.email, 'two_factor_enabled', {
                 ipAddress: getClientIp(req),
-                userAgent: req.headers['user-agent'],
+                ...(req.headers['user-agent']
+                    ? { userAgent: req.headers['user-agent'] }
+                    : {}),
             });
         } catch {
             // Ignore email errors
@@ -232,7 +234,9 @@ export async function disable2FA(req: Request, res: Response): Promise<void> {
         }
 
         // Verify password
-        const isValidPassword = await verifyPassword(password, user.passwordHash);
+        const isValidPassword = user.passwordHash
+            ? await verifyPassword(password, user.passwordHash)
+            : false;
         if (!isValidPassword) {
             res.status(401).json({
                 success: false,
@@ -277,7 +281,9 @@ export async function disable2FA(req: Request, res: Response): Promise<void> {
         try {
             await sendSecurityAlertEmail(user.email, 'two_factor_disabled', {
                 ipAddress: getClientIp(req),
-                userAgent: req.headers['user-agent'],
+                ...(req.headers['user-agent']
+                    ? { userAgent: req.headers['user-agent'] }
+                    : {}),
             });
         } catch {
             // Ignore email errors
@@ -329,7 +335,9 @@ export async function regenerateBackupCodes(req: Request, res: Response): Promis
         }
 
         // Verify password
-        const isValidPassword = await verifyPassword(password, user.passwordHash);
+        const isValidPassword = user.passwordHash
+            ? await verifyPassword(password, user.passwordHash)
+            : false;
         if (!isValidPassword) {
             res.status(401).json({
                 success: false,

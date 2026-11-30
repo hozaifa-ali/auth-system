@@ -170,12 +170,17 @@ export async function exchangeCodeForTokens(
         throw new Error(`Token exchange failed: ${error}`);
     }
 
-    const data = await response.json();
+    const data = await response.json() as {
+        access_token: string;
+        refresh_token?: string;
+        expires_in?: number;
+        token_type: string;
+    };
 
     return {
         accessToken: data.access_token,
-        refreshToken: data.refresh_token,
-        expiresIn: data.expires_in,
+        ...(data.refresh_token !== undefined ? { refreshToken: data.refresh_token } : {}),
+        ...(data.expires_in !== undefined ? { expiresIn: data.expires_in } : {}),
         tokenType: data.token_type,
     };
 }
@@ -216,23 +221,23 @@ export async function getOAuthUserInfo(
         throw new Error('Failed to fetch user info');
     }
 
-    const data = await response.json();
+    const data = await response.json() as Record<string, unknown>;
 
     // Normalize response based on provider
     switch (provider) {
         case 'google':
             return {
-                id: data.id,
-                email: data.email,
-                name: data.name,
-                firstName: data.given_name,
-                lastName: data.family_name,
-                avatarUrl: data.picture,
+                id: data.id as string,
+                email: typeof data.email === 'string' ? data.email : '',
+                ...(typeof data.name === 'string' ? { name: data.name } : {}),
+                ...(typeof data.given_name === 'string' ? { firstName: data.given_name } : {}),
+                ...(typeof data.family_name === 'string' ? { lastName: data.family_name } : {}),
+                ...(typeof data.picture === 'string' ? { avatarUrl: data.picture } : {}),
             };
 
         case 'github':
             // GitHub may not return email in user info, need separate call
-            let email = data.email;
+            let email = typeof data.email === 'string' ? data.email : '';
             if (!email) {
                 const emailRes = await fetch('https://api.github.com/user/emails', {
                     headers: {
@@ -241,25 +246,29 @@ export async function getOAuthUserInfo(
                     },
                 });
                 if (emailRes.ok) {
-                    const emails = await emailRes.json();
-                    const primary = emails.find((e: { primary: boolean }) => e.primary);
-                    email = primary?.email || emails[0]?.email;
+                    const emails = await emailRes.json() as Array<{ primary: boolean; email: string }>;
+                    const primary = emails.find((e) => e.primary);
+                    email = primary?.email || emails[0]?.email || '';
                 }
             }
             return {
                 id: String(data.id),
                 email,
-                name: data.name,
-                avatarUrl: data.avatar_url,
+                ...(typeof data.name === 'string' ? { name: data.name } : {}),
+                ...(typeof data.avatar_url === 'string' ? { avatarUrl: data.avatar_url } : {}),
             };
 
         case 'microsoft':
             return {
-                id: data.id,
-                email: data.mail || data.userPrincipalName,
-                name: data.displayName,
-                firstName: data.givenName,
-                lastName: data.surname,
+                id: data.id as string,
+                email: typeof data.mail === 'string'
+                    ? data.mail
+                    : typeof data.userPrincipalName === 'string'
+                        ? data.userPrincipalName
+                        : '',
+                ...(typeof data.displayName === 'string' ? { name: data.displayName } : {}),
+                ...(typeof data.givenName === 'string' ? { firstName: data.givenName } : {}),
+                ...(typeof data.surname === 'string' ? { lastName: data.surname } : {}),
             };
 
         default:

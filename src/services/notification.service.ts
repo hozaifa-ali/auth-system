@@ -53,9 +53,9 @@ export async function sendLoginNotification(
             userId,
             type,
             message,
-            ipAddress: context.ipAddress,
-            country: context.country,
-            device: context.device,
+            ipAddress: context.ipAddress ?? null,
+            country: context.country ?? null,
+            device: context.device ?? null,
         },
     });
 

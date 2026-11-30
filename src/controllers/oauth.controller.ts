@@ -35,7 +35,7 @@ function getClientIp(req: Request): string {
  */
 export async function initiateOAuth(req: Request, res: Response): Promise<void> {
     try {
-        const { provider } = req.params;
+        const provider = req.params.provider!;
 
         if (!['google', 'github', 'microsoft'].includes(provider)) {
             res.status(400).json({
@@ -75,7 +75,7 @@ export async function initiateOAuth(req: Request, res: Response): Promise<void> 
  */
 export async function handleOAuthCallback(req: Request, res: Response): Promise<void> {
     try {
-        const { provider } = req.params;
+        const provider = req.params.provider!;
         const { code, state, error } = req.query;
 
         // Handle OAuth error
@@ -125,9 +125,9 @@ export async function handleOAuthCallback(req: Request, res: Response): Promise<
             user = await prisma.user.create({
                 data: {
                     email: userInfo.email,
-                    firstName: userInfo.firstName || userInfo.name?.split(' ')[0],
-                    lastName: userInfo.lastName || userInfo.name?.split(' ').slice(1).join(' '),
-                    avatarUrl: userInfo.avatarUrl,
+                    firstName: userInfo.firstName || userInfo.name?.split(' ')[0] || null,
+                    lastName: userInfo.lastName || userInfo.name?.split(' ').slice(1).join(' ') || null,
+                    avatarUrl: userInfo.avatarUrl ?? null,
                     emailVerified: true, // OAuth emails are verified by provider
                 },
             });
@@ -160,8 +160,8 @@ export async function handleOAuthCallback(req: Request, res: Response): Promise<
                         ? new Date(Date.now() + tokens.expiresIn * 1000)
                         : null,
                     providerEmail: userInfo.email,
-                    providerName: userInfo.name,
-                    providerAvatar: userInfo.avatarUrl,
+                    providerName: userInfo.name ?? null,
+                    providerAvatar: userInfo.avatarUrl ?? null,
                 },
             });
         } else if (oauthAccount.userId !== user.id) {
@@ -222,7 +222,7 @@ export async function handleOAuthCallback(req: Request, res: Response): Promise<
 export async function linkOAuthAccount(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { provider } = req.params;
+        const provider = req.params.provider!;
 
         if (!['google', 'github', 'microsoft'].includes(provider)) {
             res.status(400).json({
@@ -261,7 +261,7 @@ export async function linkOAuthAccount(req: Request, res: Response): Promise<voi
 export async function unlinkOAuthAccount(req: Request, res: Response): Promise<void> {
     try {
         const userId = req.user!.sub;
-        const { provider } = req.params;
+        const provider = req.params.provider!;
 
         const oauthProvider = provider.toUpperCase() as OAuthProvider;
 

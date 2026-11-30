@@ -46,7 +46,7 @@ export function generateAccessToken(userId: string, email: string): string {
 
     const options: SignOptions = {
         algorithm: 'RS256',
-        expiresIn: config.jwt.accessTokenExpiry,
+        expiresIn: config.jwt.accessTokenExpiry as NonNullable<SignOptions['expiresIn']>,
         issuer: config.jwt.issuer,
         audience: config.jwt.audience,
     };
@@ -67,7 +67,7 @@ export function generateRefreshToken(userId: string, sessionId: string): string 
 
     const options: SignOptions = {
         algorithm: 'RS256',
-        expiresIn: config.jwt.refreshTokenExpiry,
+        expiresIn: config.jwt.refreshTokenExpiry as NonNullable<SignOptions['expiresIn']>,
         issuer: config.jwt.issuer,
         audience: config.jwt.audience,
     };
@@ -100,8 +100,8 @@ export async function generateTokenPair(
             id: sessionId,
             userId,
             refreshTokenHash: sha256(refreshToken),
-            userAgent,
-            ipAddress,
+            ...(userAgent !== undefined ? { userAgent } : {}),
+            ...(ipAddress !== undefined ? { ipAddress } : {}),
             expiresAt: refreshTokenExpiry,
         },
     });
@@ -233,8 +233,8 @@ export async function rotateRefreshToken(
         data: {
             refreshTokenHash: sha256(newRefreshToken),
             lastUsedAt: now,
-            userAgent,
-            ipAddress,
+            ...(userAgent !== undefined ? { userAgent } : {}),
+            ...(ipAddress !== undefined ? { ipAddress } : {}),
             expiresAt: refreshTokenExpiry,
         },
     });
